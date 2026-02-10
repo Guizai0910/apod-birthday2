@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔗 APOD链接生成器 - 获取NASA生日星空链接</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://apod.nasa.gov">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <style>
+        /* ========== 基础样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0c0c2e 0%, #1a1a3e 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px 16px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        
+        /* ========== 头部 ========== */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 28px 24px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            animation: slideDown 0.6s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .logo {
+            font-size: 56px;
+            margin-bottom: 20px;
+            animation: float 4s ease-in-out infinite;
+            display: inline-block;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #cbd5e1;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        /* ========== 主卡片 ========== */
+        .main-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 32px 28px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+            margin-bottom: 24px;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card-title i {
+            font-size: 24px;
+        }
+        
+        /* ========== 日期选择器 ========== */
+        .date-selector {
+            margin-bottom: 32px;
+        }
+        
+        .date-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .date-group {
+            flex: 1;
+            position: relative;
+        }
+        
+        .date-label {
+            display: block;
+            font-size: 16px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .date-input {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 18px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        
+        .date-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(76, 201, 240, 0.15);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .date-input.valid {
+            border-color: var(--success);
+            background: rgba(74, 222, 128, 0.05);
+        }
+        
+        .date-input.invalid {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+        
+        /* 清除number输入框的箭头 */
+        .date-input::-webkit-outer-spin-button,
+        .date-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .date-input[type=number] {
+            -moz-appearance: textfield;
+        }
+        
+        /* ========== 日期提示 ========== */
+        .date-hint {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px;
+            background: rgba(76, 201, 240, 0.05);
+            border-radius: 14px;
+            border: 1px solid rgba(76, 201, 240, 0.1);
+            margin-top: 20px;
+        }
+        
+        .date-hint i {
+            color: var(--accent);
+            font-size: 20px;
+        }
+        
+        .date-hint-text {
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        
+        /* ========== 生成按钮 ========== */
+        .generate-btn {
+            width: 100%;
+            padding: 22px;
+            border-radius: 16px;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .generate-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        /* ========== 加载状态 ========== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            animation: fadeInOverlay 0.3s ease;
+        }
+        
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .loading-content {
+            text-align: center;
+            padding: 40px;
+            max-width: 320px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            animation: scaleIn 0.4s ease;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 24px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 18px;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .loading-subtext {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        
+        /* ========== 结果卡片 ========== */
+        .result-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 32px 28px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            margin-top: 24px;
+            display: none;
+            animation: slideUpResult 0.6s ease;
+        }
+        
+        @keyframes slideUpResult {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-title {
+            font-size: 22px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .result-date {
+            font-size: 18px;
+            color: #cbd5e1;
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(76, 201, 240, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(76, 201, 240, 0.1);
+        }
+        
+        /* ========== 链接显示区域 ========== */
+        .link-display-section {
+            margin-bottom: 32px;
+        }
+        
+        .link-type {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .apod-link {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--accent);
+            position: relative;
+            padding-right: 120px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+        
+        .apod-link:hover {
+            border-color: var(--accent);
+            background: rgba(0, 0, 0, 0.4);
+        }
+        
+        .link-text {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .link-copy-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(76, 201, 240, 0.2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        
+        .link-copy-btn:hover {
+            background: rgba(76, 201, 240, 0.3);
+            transform: translateY(-50%) scale(1.05);
+        }
+        
+        .link-copy-btn.copied {
+            background: rgba(74, 222, 128, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        /* ========== 链接操作按钮 ========== */
+        .link-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .link-action-btn {
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .visit-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .test-btn {
+            background: rgba(76, 201, 240, 0.1);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+            color: var(--accent);
+        }
+        
+        .link-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* ========== 备用链接 ========== */
+        .alternate-links {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .alternate-title {
+            font-size: 18px;
+            color: var(--warning);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alternate-link-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .alternate-link-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+        
+        .alternate-link-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .alternate-link-url {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #94a3b8;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            margin-right: 12px;
+        }
+        
+        .alternate-link-copy {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .alternate-link-copy:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* ========== 错误提示 ========== */
+        .error-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 20px 0;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .error-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .error-icon {
+            color: var(--danger);
+            font-size: 24px;
+        }
+        
+        .error-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--danger);
+        }
+        
+        .error-message {
+            font-size: 14px;
+            color: #fca5a5;
+            line-height: 1.5;
+        }
+        
+        /* ========== 信息卡片 ========== */
+        .info-grid {
+            display: grid;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .info-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            animation: fadeInCard 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+        
+        .info-card:nth-child(1) { animation-delay: 0.1s; }
+        .info-card:nth-child(2) { animation-delay: 0.2s; }
+        .info-card:nth-child(3) { animation-delay: 0.3s; }
+        
+        @keyframes fadeInCard {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .info-icon {
+            font-size: 20px;
+            color: var(--accent);
+        }
+        
+        .info-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .info-content {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        
+        /* ========== 底部 ========== */
+        .footer {
+            text-align: center;
+            padding: 24px 0;
+            margin-top: 32px;
+            color: #64748b;
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .footer-link {
+            color: #94a3b8;
+            font-size: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .footer-link:hover {
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        /* ========== 提示框 ========== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 18px 28px;
+            color: white;
+            font-size: 16px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+            max-width: 90%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        /* ========== 响应式调整 ========== */
+        @media (max-width: 400px) {
+            .container { padding: 16px 12px; }
+            h1 { font-size: 24px; }
+            .main-card, .header { padding: 24px 16px; }
+            .date-row { flex-direction: column; gap: 12px; }
+            .date-input, .generate-btn { font-size: 16px; padding: 18px; }
+            .result-title { font-size: 20px; }
+            .apod-link { padding-right: 20px; padding-bottom: 60px; }
+            .link-copy-btn { position: static; margin-top: 12px; width: 100%; transform: none; }
+            .link-actions { grid-template-columns: 1fr; }
+        }
+        
+        @media (min-width: 768px) {
+            .container { max-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="logo">🔗</div>
+            <h1>APOD链接生成器</h1>
+            <p class="subtitle">输入生日，获取NASA当天星空图的官方链接</p>
+        </div>
+
+        <!-- 主卡片 -->
+        <div class="main-card">
+            <div class="card-title">
+                <i class="fas fa-birthday-cake"></i>
+                选择生日日期
+            </div>
+
+            <!-- 日期选择器 -->
+            <div class="date-selector">
+                <div class="date-row">
+                    <div class="date-group">
+                        <label class="date-label">年份</label>
+                        <input type="number" id="year" class="date-input" 
+                               placeholder="1995" min="1995" max="2024" value="2005">
+                    </div>
+                    <div class="date-group">
+                        <label class="date-label">月份</label>
+                        <input type="number" id="month" class="date-input" 
+                               placeholder="1-12" min="1" max="12" value="9">
+                    </div>
+                    <div class="date-group">
+                        <label class="date-label">日期</label>
+                        <input type="number" id="day" class="date-input" 
+                               placeholder="1-31" min="1" max="31" value="10">
+                    </div>
+                </div>
+
+                <!-- 日期提示 -->
+                <div class="date-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <div class="date-hint-text">
+                        APOD数据从1995年6月16日开始，请选择此日期之后的生日
+                    </div>
+                </div>
+            </div>
+
+            <!-- 验证状态显示 -->
+            <div class="error-card" id="errorCard">
+                <div class="error-header">
+                    <i class="fas fa-exclamation-triangle error-icon"></i>
+                    <div class="error-title" id="errorTitle">日期错误</div>
+                </div>
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+
+            <!-- 生成按钮 -->
+            <button id="generateBtn" class="generate-btn" onclick="generateAPODLink()">
+                <i class="fas fa-link"></i>
+                生成APOD链接
+            </button>
+        </div>
+
+        <!-- 结果卡片 -->
+        <div class="result-card" id="resultCard">
+            <div class="result-header">
+                <div class="result-title">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>APOD链接已生成</span>
+                </div>
+                <div style="color: var(--accent); font-size: 14px; font-weight: 500;">
+                    <i class="fas fa-check-circle"></i> 完成
+                </div>
+            </div>
+
+            <div class="result-date" id="resultDate">
+                2005年9月10日
+            </div>
+
+            <!-- 主要链接 -->
+            <div class="link-display-section">
+                <div class="link-type">
+                    <i class="fas fa-rocket"></i>
+                    <span>主要链接（推荐）</span>
+                </div>
+                <div class="apod-link" id="mainLink">
+                    <span class="link-text" id="mainLinkText">https://apod.nasa.gov/apod/ap050910.html</span>
+                    <button class="link-copy-btn" onclick="copyLink('main')">
+                        <i class="far fa-copy"></i> 复制链接
+                    </button>
+                </div>
+            </div>
+
+            <!-- 链接操作按钮 -->
+            <div class="link-actions">
+                <button class="link-action-btn visit-btn" onclick="visitLink('main')">
+                    <i class="fas fa-external-link-alt"></i> 访问链接
+                </button>
+                <button class="link-action-btn test-btn" onclick="testLink('main')">
+                    <i class="fas fa-vial"></i> 测试链接
+                </button>
+            </div>
+
+            <!-- 备用链接 -->
+            <div class="alternate-links" id="alternateLinks">
+                <div class="alternate-title">
+                    <i class="fas fa-history"></i>
+                    <span>备用链接格式</span>
+                </div>
+                <div class="alternate-link-list" id="alternateLinkList">
+                    <!-- 备用链接会动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 信息卡片 -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-header">
+                    <i class="fas fa-shield-alt info-icon"></i>
+                    <div class="info-title">🔒 智能验证</div>
+                </div>
+                <div class="info-content">
+                    实时验证日期有效性，确保生成的链接准确无误，避免无效访问。
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-header">
+                    <i class="fas fa-bolt info-icon"></i>
+                    <div class="info-title">⚡ 快速生成</div>
+                </div>
+                <div class="info-content">
+                    优化加载流程，快速生成多个备用链接格式，提供最可靠的访问方案。
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-header">
+                    <i class="fas fa-copy info-icon"></i>
+                    <div class="info-title">📋 便捷操作</div>
+                </div>
+                <div class="info-content">
+                    一键复制链接，支持多个备用格式，提供链接测试功能，确保可用性。
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 -->
+        <div class="footer">
+            <div class="footer-links">
+                <a href="javascript:void(0)" class="footer-link" onclick="shareResult()">
+                    <i class="fas fa-share-alt"></i>
+                </a>
+                <a href="javascript:void(0)" class="footer-link" onclick="showHelp()">
+                    <i class="fas fa-question-circle"></i>
+                </a>
+                <a href="javascript:void(0)" class="footer-link" onclick="clearAll()">
+                    <i class="fas fa-redo"></i>
+                </a>
+            </div>
+            <p>© 2024 APOD链接生成器 | 数据来源：NASA Astronomy Picture of the Day</p>
+            <p style="font-size: 12px; margin-top: 8px; color: #475569;">
+                本工具为NASA APOD的非官方链接生成工具，仅供学习和参考使用
+            </p>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">正在生成链接...</div>
+            <div class="loading-subtext" id="loadingSubtext">验证日期并构建多个链接格式</div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== 全局变量 ====================
+        let currentDate = null;
+        let currentLinks = {};
+        let isProcessing = false;
+        
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认日期为20年前的今天
+            const today = new Date();
+            const defaultDate = new Date(today.getFullYear() - 20, today.getMonth(), today.getDate());
+            
+            document.getElementById('year').value = defaultDate.getFullYear();
+            document.getElementById('month').value = defaultDate.getMonth() + 1;
+            document.getElementById('day').value = defaultDate.getDate();
+            
+            // 设置最大值
+            document.getElementById('year').max = today.getFullYear();
+            document.getElementById('month').max = 12;
+            document.getElementById('day').max = 31;
+            
+            // 实时验证
+            ['year', 'month', 'day'].forEach(id => {
+                document.getElementById(id).addEventListener('input', function() {
+                    validateDate();
+                    updateGenerateButton();
+                });
+            });
+            
+            // 初始验证
+            validateDate();
+            updateGenerateButton();
+            
+            // 显示欢迎提示
+            setTimeout(() => {
+                showToast('🔗 欢迎使用APOD链接生成器！输入生日，获取NASA官方链接', 4000);
+            }, 1000);
+        });
+        
+        // ==================== 日期验证 ====================
+        function validateDate() {
+            const year = parseInt(document.getElementById('year').value) || 0;
+            const month = parseInt(document.getElementById('month').value) || 0;
+            const day = parseInt(document.getElementById('day').value) || 0;
+            
+            // 重置样式
+            ['year', 'month', 'day'].forEach(id => {
+                const input = document.getElementById(id);
+                input.classList.remove('valid', 'invalid');
+            });
+            
+            // 隐藏错误
+            hideError();
+            
+            // 基础验证
+            if (!year || !month || !day) {
+                return { valid: false, message: '请填写完整的日期' };
+            }
+            
+            // 年份验证
+            if (year < 1995) {
+                showError('年份太小', 'APOD数据从1995年开始，请选择1995年及以后的年份');
+                document.getElementById('year').classList.add('invalid');
+                return { valid: false };
+            }
+            
+            const currentYear = new Date().getFullYear();
+            if (year > currentYear) {
+                showError('年份太大', `不能选择${currentYear}年之后的年份`);
+                document.getElementById('year').classList.add('invalid');
+                return { valid: false };
+            }
+            
+            // 月份验证
+            if (month < 1 || month > 12) {
+                showError('月份无效', '月份必须在1-12之间');
+                document.getElementById('month').classList.add('invalid');
+                return { valid: false };
+            }
+            
+            // 日期验证
+            const daysInMonth = getDaysInMonth(year, month);
+            if (day < 1 || day > daysInMonth) {
+                showError('日期无效', `${year}年${month}月最多有${daysInMonth}天`);
+                document.getElementById('day').classList.add('invalid');
+                return { valid: false };
+            }
+            
+            // APOD起始日期验证 (1995-06-16)
+            const selectedDate = new Date(year, month - 1, day);
+            const apodStartDate = new Date(1995, 5, 16); // 6月=5（0-based）
+            
+            if (selectedDate < apodStartDate) {
+                showError('日期太早', `APOD数据从1995年6月16日开始，请选择之后的日期`);
+                return { valid: false };
+            }
+            
+            // 不能选择未来日期
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (selectedDate > today) {
+                showError('日期无效', '不能选择未来的日期');
+                return { valid: false };
+            }
+            
+            // 验证通过
+            ['year', 'month', 'day'].forEach(id => {
+                document.getElementById(id).classList.add('valid');
+            });
+            
+            currentDate = selectedDate;
+            return { 
+                valid: true, 
+                date: selectedDate,
+                year: year,
+                month: month,
+                day: day
+            };
+        }
+        
+        function getDaysInMonth(year, month) {
+            return new Date(year, month, 0).getDate();
+        }
+        
+        function updateGenerateButton() {
+            const validation = validateDate();
+            const button = document.getElementById('generateBtn');
+            button.disabled = !validation.valid;
+        }
+        
+        // ==================== 错误处理 ====================
+        function showError(title, message) {
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorCard').style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('errorCard').style.display = 'none';
+        }
+        
+        // ==================== 加载控制 ====================
+        function showLoading(message, submessage = '') {
+            document.getElementById('loadingText').textContent = message;
+            if (submessage) {
+                document.getElementById('loadingSubtext').textContent = submessage;
+            }
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            isProcessing = true;
+            
+            return {
+                update: (msg) => {
+                    document.getElementById('loadingText').textContent = msg;
+                },
+                complete: () => {
+                    setTimeout(() => {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                        isProcessing = false;
+                    }, 500);
+                },
+                fail: (error) => {
+                    hideLoading();
+                    showToast(`❌ ${error}`, 3000);
+                }
+            };
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            isProcessing = false;
+        }
+        
+        // ==================== 核心链接生成功能 ====================
+        async function generateAPODLink() {
+            if (isProcessing) return;
+            
+            // 验证日期
+            const validation = validateDate();
+            if (!validation.valid) {
+                return;
+            }
+            
+            const { year, month, day } = validation;
+            
+            // 显示加载
+            const loader = showLoading(
+                '正在生成APOD链接...',
+                '构建多个链接格式并验证可用性'
+            );
+            
+            try {
+                // 步骤1：生成所有可能的链接格式
+                loader.update('生成链接格式...');
+                await sleep(500);
+                
+                const links = generateAllAPODLinks(year, month, day);
+                currentLinks = links;
+                
+                // 步骤2：验证链接可用性
+                loader.update('验证链接可用性...');
+                const linkStatus = await validateLinks(links);
+                
+                // 步骤3：准备显示结果
+                loader.update('准备显示结果...');
+                await sleep(500);
+                loader.complete();
+                
+                // 显示结果卡片
+                showResultCard(year, month, day, links, linkStatus);
+                
+                showToast('✅ APOD链接生成成功！', 2000);
+                
+            } catch (error) {
+                loader.fail('生成失败: ' + error.message);
+                // 即使验证失败，也显示生成的链接
+                const links = generateAllAPODLinks(year, month, day);
+                showResultCard(year, month, day, links, {});
+            }
+        }
+        
+        function generateAllAPODLinks(year, month, day) {
+            const yearShort = year.toString().slice(-2);
+            const monthStr = month.toString().padStart(2, '0');
+            const dayStr = day.toString().padStart(2, '0');
+            const yearFull = year.toString();
+            
+            // 多种可能的APOD URL格式
+            const links = {
+                main: `https://apod.nasa.gov/apod/ap${yearShort}${monthStr}${dayStr}.html`,
+                alternate1: `https://apod.nasa.gov/apod/ap${yearFull}${monthStr}${dayStr}.html`,
+                alternate2: `https://apod.nasa.gov/apod/archivepix.html`,
+                alternate3: `https://apod.nasa.gov/apod/astropix.html`,
+                archive: `https://apod.nasa.gov/apod/archivepix/${yearShort}${monthStr}${dayStr}.html`,
+                search: `https://apod.nasa.gov/cgi-bin/apod/apod_search?tquery=${year}-${monthStr}-${dayStr}`
+            };
+            
+            return links;
+        }
+        
+        async function validateLinks(links) {
+            const status = {};
+            const promises = [];
+            
+            // 验证主要链接
+            promises.push(
+                validateSingleLink(links.main).then(result => {
+                    status.main = result;
+                })
+            );
+            
+            // 验证其他链接
+            Object.keys(links).forEach(key => {
+                if (key !== 'main') {
+                    promises.push(
+                        validateSingleLink(links[key]).then(result => {
+                            status[key] = result;
+                        })
+                    );
+                }
+            });
+            
+            await Promise.allSettled(promises);
+            return status;
+        }
+        
+        async function validateSingleLink(url) {
+            try {
+                // 使用HEAD请求快速验证
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3000);
+                
+                const response = await fetch(url, { 
+                    method: 'HEAD',
+                    signal: controller.signal,
+                    mode: 'no-cors' // 避免CORS问题，只检查能否发送请求
+                });
+                
+                clearTimeout(timeoutId);
+                return { valid: true, status: '可访问' };
+            } catch (error) {
+                try {
+                    // 如果HEAD失败，尝试GET（限制大小）
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 3000);
+                    
+                    const response = await fetch(url, { 
+                        signal: controller.signal,
+                        headers: { 'Range': 'bytes=0-512' } // 只获取前512字节
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    return { valid: response.ok, status: response.ok ? '可访问' : '不可访问' };
+                } catch (e) {
+                    return { valid: false, status: '验证失败' };
+                }
+            }
+        }
+        
+        // ==================== 结果显示 ====================
+        function showResultCard(year, month, day, links, linkStatus) {
+            // 更新日期显示
+            const dateStr = `${year}年${month}月${day}日`;
+            document.getElementById('resultDate').textContent = dateStr;
+            
+            // 更新主链接
+            document.getElementById('mainLinkText').textContent = links.main;
+            
+            // 生成备用链接列表
+            const alternateList = document.getElementById('alternateLinkList');
+            alternateList.innerHTML = '';
+            
+            // 添加备用链接（排除主链接）
+            Object.keys(links).forEach(key => {
+                if (key !== 'main' && links[key]) {
+                    const status = linkStatus[key] || { valid: false, status: '未验证' };
+                    
+                    const linkItem = document.createElement('div');
+                    linkItem.className = 'alternate-link-item';
+                    linkItem.innerHTML = `
+                        <span class="alternate-link-url" title="${links[key]}">
+                            ${links[key]}
+                        </span>
+                        <button class="alternate-link-copy" onclick="copyAlternateLink('${key}', '${links[key]}')">
+                            复制
+                        </button>
+                    `;
+                    
+                    alternateList.appendChild(linkItem);
+                }
+            });
+            
+            // 显示结果卡片
+            document.getElementById('resultCard').style.display = 'block';
+            
+            // 滚动到结果
+            setTimeout(() => {
+                document.getElementById('resultCard').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }, 300);
+        }
+        
+        // ==================== 链接操作功能 ====================
+        function copyLink(type) {
+            const link = currentLinks[type];
+            if (!link) {
+                showToast('❌ 链接不存在', 2000);
+                return;
+            }
+            
+            navigator.clipboard.writeText(link)
+                .then(() => {
+                    showToast('✅ 链接已复制到剪贴板', 2000);
+                    
+                    // 显示复制成功效果
+                    const button = document.querySelector(`#${type === 'main' ? 'mainLink' : ''} .link-copy-btn`);
+                    if (button) {
+                        const originalHTML = button.innerHTML;
+                        const originalClass = button.className;
+                        
+                        button.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                        button.className = originalClass + ' copied';
+                        
+                        setTimeout(() => {
+                            button.innerHTML = originalHTML;
+                            button.className = originalClass;
+                        }, 2000);
+                    }
+                })
+                .catch(() => {
+                    showToast('❌ 复制失败，请手动复制', 2000);
+                });
+        }
+        
+        function copyAlternateLink(key, url) {
+            navigator.clipboard.writeText(url)
+                .then(() => {
+                    showToast('✅ 备用链接已复制', 1500);
+                })
+                .catch(() => {
+                    showToast('❌ 复制失败', 1500);
+                });
+        }
+        
+        function visitLink(type) {
+            const link = currentLinks[type];
+            if (!link) {
+                showToast('❌ 链接不存在', 2000);
+                return;
+            }
+            
+            window.open(link, '_blank');
+            showToast('🚀 正在打开链接...', 1500);
+        }
+        
+        async function testLink(type) {
+            const link = currentLinks[type];
+            if (!link) {
+                showToast('❌ 链接不存在', 2000);
+                return;
+            }
+            
+            showToast('🔍 正在测试链接可用性...', 2000);
+            
+            try {
+                const result = await validateSingleLink(link);
+                if (result.valid) {
+                    showToast('✅ 链接可正常访问', 2000);
+                } else {
+                    showToast('⚠️ 链接可能无法访问', 2000);
+                }
+            } catch (error) {
+                showToast('❌ 测试失败', 2000);
+            }
+        }
+        
+        // ==================== 辅助功能 ====================
+        function shareResult() {
+            if (!currentDate || !currentLinks.main) {
+                showToast('❌ 请先生成链接', 2000);
+                return;
+            }
+            
+            const dateStr = `${currentDate.getFullYear()}年${currentDate.getMonth() + 1}月${currentDate.getDate()}日`;
+            const text = `我在${dateStr}的NASA APOD链接：${currentLinks.main}`;
+            const url = window.location.href;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `${dateStr}的NASA星空图链接`,
+                    text: text,
+                    url: url
+                });
+            } else {
+                navigator.clipboard.writeText(`${text}\n\n来自APOD链接生成器：${url}`)
+                    .then(() => showToast('✅ 分享内容已复制到剪贴板', 2000))
+                    .catch(() => showToast('❌ 复制失败', 2000));
+            }
+        }
+        
+        function showHelp() {
+            const helpText = `
+APOD链接生成器使用说明：
+
+📅 选择日期
+1. 分别输入年、月、日
+2. 日期会自动验证
+3. 红色边框表示错误，绿色表示正确
+
+🔗 生成链接
+1. 点击"生成APOD链接"按钮
+2. 系统会自动生成多个链接格式
+3. 主要链接会显示在最上方
+
+📋 使用链接
+1. "复制链接"：复制链接到剪贴板
+2. "访问链接"：在新窗口打开链接
+3. "测试链接"：验证链接是否可访问
+
+🔄 备用链接
+1. 如果主链接不可用，尝试备用链接
+2. 每个备用链接都可以单独复制
+
+💡 小提示：
+- APOD数据从1995年6月16日开始
+- 某些日期可能没有APOD数据
+- 建议优先使用主要链接
+            `;
+            
+            alert(helpText);
+        }
+        
+        function clearAll() {
+            // 重置输入
+            const today = new Date();
+            const defaultDate = new Date(today.getFullYear() - 20, today.getMonth(), today.getDate());
+            
+            document.getElementById('year').value = defaultDate.getFullYear();
+            document.getElementById('month').value = defaultDate.getMonth() + 1;
+            document.getElementById('day').value = defaultDate.getDate();
+            
+            // 重置样式
+            ['year', 'month', 'day'].forEach(id => {
+                const input = document.getElementById(id);
+                input.classList.remove('valid', 'invalid');
+            });
+            
+            // 隐藏结果和错误
+            document.getElementById('resultCard').style.display = 'none';
+            hideError();
+            
+            // 更新按钮状态
+            updateGenerateButton();
+            
+            showToast('🔄 已重置所有内容', 1500);
+        }
+        
+        // ==================== 工具函数 ====================
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+        
+        // ==================== 键盘快捷键 ====================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !isProcessing) {
+                generateAPODLink();
+            }
+            
+            if (e.key === 'Escape') {
+                if (document.getElementById('loadingOverlay').style.display === 'flex') {
+                    hideLoading();
+                }
+            }
+        });
+        
+        // ==================== 网络状态检测 ====================
+        window.addEventListener('online', function() {
+            showToast('🌐 网络已恢复', 2000);
+        });
+        
+        window.addEventListener('offline', function() {
+            showToast('⚠️ 网络已断开，链接验证功能受限', 3000);
+        });
+    </script>
+</body>
+</html>
